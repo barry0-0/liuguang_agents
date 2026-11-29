@@ -1,5 +1,37 @@
 [
   {
+    "version": "1.1.0",
+    "publishedOn": "2026-11-29",
+    "title": {
+      "en": "Liuguang 1.1",
+      "zh-Hans": "流光 1.1"
+    },
+    "sections": [
+      {
+        "kind": "improved",
+        "items": [
+          {
+            "en": "A tab's context usage now updates live as its CLI works.",
+            "zh-Hans": "标签页的上下文用量现在随 CLI 工作实时更新。"
+          },
+          {
+            "en": "Clicking the usage shows exact tokens, window size, and percent.",
+            "zh-Hans": "点击用量可查看精确 token、窗口大小与占比。"
+          }
+        ]
+      },
+      {
+        "kind": "fixed",
+        "items": [
+          {
+            "en": "Fixed subagent token counts showing as the tab's own context.",
+            "zh-Hans": "修复了子代理用量被当作标签页上下文的问题。"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "1.0.0",
     "publishedOn": "2026-11-26",
     "title": {
