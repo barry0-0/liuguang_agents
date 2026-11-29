@@ -8,7 +8,9 @@ enum ClaudeContextUsage {
     static func read(file: URL) -> ContextUsage? {
         var result: ContextUsage?
         for line in JSONLinesReader.trailingLines(in: file, maximumByteCount: 1 << 20).reversed() {
+            // A sidechain record belongs to a subagent's own conversation, not the tab's context.
             guard let record = ConversationMetadata.object(from: line),
+                record["isSidechain"] as? Bool != true,
                 let message = record["message"] as? [String: Any],
                 let usage = message["usage"] as? [String: Any],
                 let input = usage["input_tokens"] as? Int

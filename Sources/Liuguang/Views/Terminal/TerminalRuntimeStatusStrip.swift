@@ -1,18 +1,18 @@
 import SwiftUI
 
 struct TerminalRuntimeStatusStrip: View {
-    let session: TerminalSession
+    @ObservedObject var session: TerminalSession
 
-    @State private var usage: ContextUsage?
+    @State private var status = ContextUsageStatus(usage: nil, modelID: nil)
     @State private var monitor: ContextUsageMonitor?
     @State private var feedback: String?
+    @State private var showsUsageDetails = false
 
     private var provider: ConversationProvider? { session.provider }
     private var models: [CLIControlCatalog.ModelOption] { provider.map(CLIControlCatalog.models(for:)) ?? [] }
     private var permissions: [CLIControlCatalog.PermissionOption] { provider.map(CLIControlCatalog.permissions(for:)) ?? [] }
     private var currentModelID: String? {
-        session.conversation.map(CLIControlCatalog.currentModelID(for:))
-            ?? provider.flatMap(CLIControlCatalog.currentModelID(for:))
+        status.modelID ?? provider.flatMap(CLIControlCatalog.currentModelID(for:))
     }
     private var currentModelTitle: String {
         guard let currentModelID else { return "默认模型" }
@@ -27,6 +27,13 @@ struct TerminalRuntimeStatusStrip: View {
     private var commandText: String {
         let command = session.command
         return ([command.executablePath] + command.arguments).joined(separator: " ")
+    }
+
+    private var usageStyle: AnyShapeStyle? {
+        guard let percent = status.usage?.percent else { return nil }
+        if percent >= Self.criticalUsagePercent { return AnyShapeStyle(ThemePalette.errorText) }
+        if percent >= Self.highUsagePercent { return AnyShapeStyle(ThemePalette.warningText) }
+        return nil
     }
 
     var body: some View {
@@ -71,15 +78,19 @@ struct TerminalRuntimeStatusStrip: View {
             .help("选择当前 CLI 的权限模式")
 
             Button {
-                monitor?.refresh()
-                send("/status")
+                showsUsageDetails = true
             } label: {
-                Label(usage?.label ?? "上下文 —", systemImage: "chart.bar")
+                Label(status.usage?.label ?? "上下文 —", systemImage: "chart.bar")
             }
             .buttonStyle(.plain)
             .font(.system(size: 10, weight: .medium))
-            .foregroundStyle(ThemePalette.secondaryText)
-            .help("读取真实 token 用量并刷新 CLI 状态")
+            .foregroundStyle(usageStyle ?? AnyShapeStyle(ThemePalette.secondaryText))
+            .help("查看上下文明细")
+            .popover(isPresented: $showsUsageDetails, arrowEdge: .bottom) {
+                ContextUsageDetailsCard(status: status, session: session, onRefresh: { refreshUsage() })
+                    .padding(12)
+                    .frame(width: 260)
+            }
 
             Spacer(minLength: 6)
             if let feedback {
@@ -100,21 +111,18 @@ struct TerminalRuntimeStatusStrip: View {
         .background(ThemePalette.raisedSurface)
         .overlay(alignment: .bottom) { ThemeDivider() }
         .onAppear {
-            monitor = makeMonitor()
+            let terminalSession = session
+            monitor = ContextUsageMonitor(conversation: { terminalSession.conversation }) { status = $0 }
             monitor?.start()
         }
         .onDisappear { monitor?.stop() }
-        .onChange(of: session.conversation?.sourceFile) { _, _ in
-            monitor?.stop()
-            monitor = makeMonitor()
-            monitor?.start()
-        }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(provider?.rawValue ?? "本地终端")，\(permissionText)，\(usage?.label ?? "上下文未知")")
+        .accessibilityLabel("\(provider?.rawValue ?? "本地终端")，\(permissionText)，\(status.usage?.label ?? "上下文未知")")
     }
 
-    private func makeMonitor() -> ContextUsageMonitor {
-        ContextUsageMonitor(conversation: session.conversation) { usage = $0 }
+    private func refreshUsage() {
+        monitor?.refresh()
+        send("/status")
     }
 
     private func selectModel(_ model: String) {
@@ -152,5 +160,54 @@ struct TerminalRuntimeStatusStrip: View {
         session.terminalView.window?.makeFirstResponder(session.terminalView)
         session.sendTextAndClearAttachments(command + "\r")
         feedback = "已发送 \(command)"
+    }
+
+    private static let highUsagePercent: Double = 80
+    private static let criticalUsagePercent: Double = 95
+}
+
+private struct ContextUsageDetailsCard: View {
+    let status: ContextUsageStatus
+    let session: TerminalSession
+    let onRefresh: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("上下文明细")
+                .font(.system(size: 11, weight: .semibold))
+            if let usage = status.usage {
+                detailRow("已用", "\(usage.used.formatted()) tok")
+                if let window = usage.window {
+                    detailRow("窗口", "\(window.formatted()) tok")
+                }
+                if let percent = usage.percent {
+                    detailRow("占比", "\(Int(percent))%")
+                }
+            } else {
+                Text("该会话文件还没有可读的用量记录")
+                    .font(.system(size: 10))
+                    .foregroundStyle(ThemePalette.tertiaryText)
+            }
+            if let modelID = status.modelID {
+                detailRow("模型", modelID)
+            }
+            detailRow("会话", session.conversation?.sessionID ?? "—")
+            Button("重读用量并刷新 CLI 状态") { onRefresh() }
+                .font(.system(size: 10))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func detailRow(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .font(.system(size: 10))
+                .foregroundStyle(ThemePalette.tertiaryText)
+            Spacer(minLength: 8)
+            Text(value)
+                .font(.system(size: 10, design: .monospaced))
+                .foregroundStyle(ThemePalette.secondaryText)
+                .textSelection(.enabled)
+        }
     }
 }

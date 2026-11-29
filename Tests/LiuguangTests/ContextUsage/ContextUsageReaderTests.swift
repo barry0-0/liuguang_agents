@@ -21,6 +21,23 @@ struct ContextUsageReaderTests {
         #expect(usage?.window == nil)
     }
 
+    @Test func claudeSkipsASubagentSidechain() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("session.jsonl")
+        try writeLines(
+            [
+                #"{"type":"assistant","message":{"usage":{"input_tokens":226,"cache_read_input_tokens":445184,"cache_creation_input_tokens":100,"output_tokens":473}}}"#,
+                #"{"type":"assistant","isSidechain":true,"message":{"usage":{"input_tokens":999000,"cache_read_input_tokens":0,"cache_creation_input_tokens":0}}}"#,
+            ],
+            to: file
+        )
+
+        let usage = ClaudeContextUsage.read(file: file)
+
+        #expect(usage?.used == 445_510)
+    }
+
     @Test func codexReadsTheWindowBesideItsTokenCounts() throws {
         let directory = try makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
