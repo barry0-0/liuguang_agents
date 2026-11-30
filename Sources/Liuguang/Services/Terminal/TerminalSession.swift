@@ -139,7 +139,9 @@ final class TerminalSession: ObservableObject, Identifiable {
         }
         terminalView.imagePaste.onImagePasted = { [weak self] image in
             guard let self, let nsImage = NSImage(data: image.data) else { return }
-            // The CLI decides what it types for the image. Keep the data until that token appears in the prompt.
+            // The CLI decides what it types for the image. Keep this paste's image only: an image left over from an
+            // earlier paste would be paired with a new marker and show the wrong thumbnail.
+            self.pendingClipboardImages.removeAll()
             self.pendingClipboardImages.append(nsImage)
             if self.host != .thisMac { self.terminalView.imagePaste.copyImageToHostIfNeeded(image) }
             self.synchronizeImageAttachments()

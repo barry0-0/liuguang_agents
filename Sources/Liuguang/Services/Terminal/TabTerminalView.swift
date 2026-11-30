@@ -55,11 +55,29 @@ extension SelectableTerminalView: TabTerminalView {
 
     func visiblePromptFallbackText() -> String? {
         guard let screen = screenForPromptSelection(), screen.rows.indices.contains(screen.cursor.row) else { return nil }
-        let text = (screen.cursor.row..<screen.rows.count)
-            .map { screen.rows[$0].text(fromColumn: 0).text.trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
+        let caret = screen.cursor.row
+        // A prompt the rules cannot place still has its earlier rows on screen. Walk up to the rule above it, so a
+        // pasted image path on a previous line is not lost when the user breaks the input into several lines.
+        var first = caret
+        while first > 0, caret - first < 8 {
+            if isPromptRule(screen.rows[first - 1], columnCount: screen.columnCount) { break }
+            first -= 1
+        }
+        first = max(first, caret - 8)
+        let last = min(screen.rows.count - 1, caret + 2)
+        let text = (first...last)
+            .compactMap { row -> String? in
+                guard screen.rows.indices.contains(row) else { return nil }
+                let value = screen.rows[row].text(fromColumn: 0).text.trimmingCharacters(in: .whitespaces)
+                return value.isEmpty ? nil : value
+            }
             .joined(separator: "\n")
         return text.isEmpty ? nil : text
+    }
+
+    private func isPromptRule(_ row: TerminalScreenRow, columnCount: Int) -> Bool {
+        guard let first = row.firstTextIndex, let last = row.lastTextIndex else { return false }
+        return row.characters[first...last].allSatisfy { $0 == "─" } && last - first + 1 >= columnCount / 2
     }
 
     func imageMarker(under event: NSEvent) -> String? {
