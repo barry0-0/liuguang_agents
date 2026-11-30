@@ -81,7 +81,7 @@ The packaged app includes tmux for this Mac. Install tmux on each SSH host to su
 - Keep an agent and shell side by side; drag the divider to resize.
 - Press **⌥⌘N** to choose a tab to show beside the current one.
 
-![Sanitized product illustration of Liuguang Open tabs and split view](docs/images/liuguang-split-v2.jpg)
+![Liuguang Open tabs and split view with sanitized sample data](docs/images/liuguang-split-v2.jpg)
 
 Tab recovery is controlled in **Settings → General**; split layouts reopen as separate tabs. [Tabs and split view](docs/guides/session-management.md#resume-branch-and-start-sessions).
 
