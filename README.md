@@ -69,7 +69,7 @@ Add a `~/.ssh/config` alias or `user@hostname` with `rsync` and the CLI installe
 - Quit the app. The CLI stays alive in tmux.
 - Click the session to reattach to the same process.
 
-![Sanitized product illustration of a Liuguang tmux session kept running after closing its tab](docs/images/liuguang-tmux-v2.jpg)
+![Liuguang tmux session kept running after closing its tab, with sanitized sample data](docs/images/liuguang-tmux-v2.jpg)
 
 The packaged app includes tmux for this Mac. Install tmux on each SSH host to survive disconnects there. Keep the machine awake. Plain shell tabs do not use tmux. [Terminal persistence](docs/guides/session-storage.md#terminal-persistence).
 
