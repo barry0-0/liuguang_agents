@@ -29,6 +29,7 @@ enum RandomTip: String, CaseIterable {
     case computerUse = "computerUse"
 
     static var visibleCases: [RandomTip] {
-        allCases.filter { $0 != .sshHosts && $0 != .checkSSHHost }
+        // The Ghostty engine tip describes a setting this build does not offer.
+        allCases.filter { $0 != .sshHosts && $0 != .checkSSHHost && $0 != .ghosttyEngine }
     }
 }

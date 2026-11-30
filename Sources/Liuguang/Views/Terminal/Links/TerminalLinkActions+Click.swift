@@ -10,7 +10,11 @@ extension TerminalLinkActions {
         }
         switch fileLinkClickSettingsStore.choice {
         case .defaultApp:
-            opener.open(target)
+            if TerminalImagePreviewPanel.canPreview(fileAt: item.url) {
+                TerminalImagePreviewPanel.shared.show(fileAt: item.url)
+            } else {
+                opener.open(target)
+            }
         case .askEachTime:
             popUpMenu(ActionMenu.make(items: menuItems(for: target)), tab.terminalView)
         case .editor(let name):
@@ -18,6 +22,8 @@ extension TerminalLinkActions {
                 let editor = editorStore.editors(opening: .thisMac).first(where: { $0.name == name })
             {
                 open(item, in: editor)
+            } else if TerminalImagePreviewPanel.canPreview(fileAt: item.url) {
+                TerminalImagePreviewPanel.shared.show(fileAt: item.url)
             } else {
                 opener.open(target)
             }

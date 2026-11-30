@@ -37,6 +37,12 @@ For people who prefer the command line. Liuguang adds a native Mac workspace aro
 
 ![Sanitized product illustration of the Liuguang workspace with sample projects and agent sessions](docs/images/liuguang-workspace-v2.jpg)
 
+## See what your agents are doing.
+
+- A strip above every terminal shows the session's **context usage, live** — click it for exact tokens, the window size, and a trend chart of recent turns.
+- When a CLI **asks you something**, a card over the terminal lists the options; answer with a click without leaving the terminal.
+- **Preview images in place**: pasted images show as thumbnails and preview with one click, and ⌘-clicking an image file path opens a zoomable floating preview.
+
 ## New. Resume. Delete.
 
 - Start with any installed agent.
@@ -56,8 +62,6 @@ For people who prefer the command line. Liuguang adds a native Mac workspace aro
 ![Sanitized product illustration of Liuguang local and test-host sessions](docs/images/liuguang-remote-v2.jpg)
 
 Add a `~/.ssh/config` alias or `user@hostname` with `rsync` and the CLI installed. A host that asks for a password or a code logs in with **Connect…**. **Disconnect** in a host's **⋯** leaves it alone, sessions still listed, until you choose **Connect**. A host that needs you to sign in again every so often can run a **Sign-in command…** that asks for its PIN or code in a dialog. Session history is cached on your Mac. [SSH setup](docs/guides/session-management.md#ssh-hosts).
-
-**Upgrading to 1.3.2:** some SSH hosts need a fresh connection before their cached history appears again. Remote history is not deleted. [Upgrade details](docs/guides/session-storage.md#upgrading-to-132).
 
 ## Close a tab. Keep the work.
 
@@ -83,7 +87,7 @@ Tab recovery is controlled in **Settings → General**; split layouts reopen as 
 
 ## Lightweight by design
 
-- **Native SwiftUI + SwiftTerm.** A Mac app with an AppKit terminal, or Ghostty's GPU-drawn one as a setting.
+- **Native SwiftUI + SwiftTerm.** A Mac app with a native AppKit terminal.
 - **No import or new account.** Reads the history your CLIs already create.
 - **No conversation uploads.** Liuguang reads existing CLI history; your CLIs still communicate with their providers.
 - **Free and open source.** MIT licensed; your CLI provider’s charges still apply.
@@ -94,7 +98,7 @@ Choose system, English, or Chinese for the interface. Set app themes, the interf
 
 **macOS 14+ · Apple Silicon · A supported CLI installed and signed in**
 
-1. Download **[Liuguang.dmg](https://github.com/barry0-0/liuguang_agents/releases/latest/download/Liuguang.dmg)**, Developer ID signed and notarized by Apple.
+1. Download **[Liuguang.dmg](https://github.com/barry0-0/liuguang_agents/releases/latest/download/Liuguang.dmg)**.
 2. Drag **Liuguang** into **Applications** and launch it.
 3. Choose a session in **Projects**, then double-click or press **Resume**.
 
@@ -137,4 +141,4 @@ For in-app help, open **Settings → Help**. Send feedback or report an issue fr
 
 ## License
 
-[MIT](LICENSE). The embedded terminal uses [Ghostty](https://github.com/ghostty-org/ghostty) through [libghostty-spm](https://github.com/Lakr233/libghostty-spm), and [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm), each under its MIT license; the app includes the licenses of everything Ghostty's library links, apart from the few its [notice](Branding/ThirdParty/Ghostty/README.md) lists as not collected. Terminals draw Nerd Font icons with Symbols Nerd Font Mono from [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts), which the app includes with its license and the licenses of its icon sets.
+[MIT](LICENSE). The embedded terminal is [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) under its MIT license. Terminals draw Nerd Font icons with Symbols Nerd Font Mono from [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts), which the app includes with its license and the licenses of its icon sets.

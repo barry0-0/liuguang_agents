@@ -9,6 +9,7 @@ enum AppLinks {
     static let userGuideTroubleshootingURL = userGuideSection("troubleshooting")
     static let userGuideFeedbackURL = userGuideSection("feedback")
     static let gitHubRepositoryURL = URL(string: "https://github.com/barry0-0/liuguang_agents")!
+    static let latestReleaseAPIURL = URL(string: "https://api.github.com/repos/barry0-0/liuguang_agents/releases/latest")!
     static let newGitHubIssueURL = gitHubRepositoryURL.appendingPathComponent("issues/new")
     static let feedbackEmailAddress = "barryphys@gmail.com"
 

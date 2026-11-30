@@ -1,3 +1,4 @@
+import Charts
 import SwiftUI
 
 struct TerminalRuntimeStatusStrip: View {
@@ -7,6 +8,8 @@ struct TerminalRuntimeStatusStrip: View {
     @State private var monitor: ContextUsageMonitor?
     @State private var feedback: String?
     @State private var showsUsageDetails = false
+
+    private var usageSamples: [ContextUsageSample] { monitor?.samples ?? [] }
 
     private var provider: ConversationProvider? { session.provider }
     private var models: [CLIControlCatalog.ModelOption] { provider.map(CLIControlCatalog.models(for:)) ?? [] }
@@ -87,7 +90,7 @@ struct TerminalRuntimeStatusStrip: View {
             .foregroundStyle(usageStyle ?? AnyShapeStyle(ThemePalette.secondaryText))
             .help("查看上下文明细")
             .popover(isPresented: $showsUsageDetails, arrowEdge: .bottom) {
-                ContextUsageDetailsCard(status: status, session: session, onRefresh: { refreshUsage() })
+                ContextUsageDetailsCard(status: status, samples: usageSamples, session: session, onRefresh: { refreshUsage() })
                     .padding(12)
                     .frame(width: 260)
             }
@@ -168,6 +171,7 @@ struct TerminalRuntimeStatusStrip: View {
 
 private struct ContextUsageDetailsCard: View {
     let status: ContextUsageStatus
+    let samples: [ContextUsageSample]
     let session: TerminalSession
     let onRefresh: () -> Void
 
@@ -192,10 +196,48 @@ private struct ContextUsageDetailsCard: View {
                 detailRow("模型", modelID)
             }
             detailRow("会话", session.conversation?.sessionID ?? "—")
+            if samples.count >= 2, samples.contains(where: { $0.percent != nil }) {
+                trendChart
+                if let compactedAt = status.compactedAt {
+                    Text("上次压缩 \(compactedAt.formatted(date: .abbreviated, time: .shortened))")
+                        .font(.system(size: 9))
+                        .foregroundStyle(ThemePalette.tertiaryText)
+                }
+            }
             Button("重读用量并刷新 CLI 状态") { onRefresh() }
                 .font(.system(size: 10))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The window's fill over the tab's recent readings; the ruler marks the newest compaction.
+    private var trendChart: some View {
+        Chart {
+            ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
+                if let percent = sample.percent {
+                    LineMark(x: .value("时间", sample.date), y: .value("占比", percent))
+                        .foregroundStyle(ThemePalette.warningText)
+                    PointMark(x: .value("时间", sample.date), y: .value("占比", percent))
+                        .symbolSize(12)
+                        .foregroundStyle(ThemePalette.warningText)
+                }
+            }
+            if let compactedAt = status.compactedAt,
+                let oldest = samples.first(where: { $0.percent != nil })?.date,
+                compactedAt >= oldest
+            {
+                RuleMark(x: .value("压缩", compactedAt))
+                    .foregroundStyle(ThemePalette.errorText)
+            }
+        }
+        .chartYScale(domain: 0...100)
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 3)) { _ in
+                AxisValueLabel(format: .dateTime.hour().minute())
+                    .font(.system(size: 8))
+            }
+        }
+        .frame(height: 72)
     }
 
     private func detailRow(_ title: String, _ value: String) -> some View {

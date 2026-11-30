@@ -47,6 +47,9 @@ final class TerminalSession: ObservableObject, Identifiable {
     private var hasStarted = false
     private var hasProcessExited = false
     private var isClosed = false
+    private var imageAttachmentSyncTask: Task<Void, Never>?
+    /// Clipboard images waiting for the CLI to type the token that refers to them.
+    private var pendingClipboardImages: [NSImage] = []
 
     var processID: Int32 { terminalView.processID }
     var cliProcessID: Int32 {
@@ -59,6 +62,7 @@ final class TerminalSession: ObservableObject, Identifiable {
         guard let exitCode, exitCode != 0, let startedAt, let exitedAt else { return false }
         return exitedAt.timeIntervalSince(startedAt) < Self.endedSoonAfterStartingInterval
     }
+
     var tmuxSessionKeptForEndedCLI: String? {
         host == .thisMac && hasExited && hasStarted && !hasProcessExited ? tmuxSessionName : nil
     }
@@ -134,33 +138,63 @@ final class TerminalSession: ObservableObject, Identifiable {
             sshFileDrop.typePaths = { [weak self] hostPaths in self?.typeCopiedPaths(hostPaths) }
         }
         terminalView.imagePaste.onImagePasted = { [weak self] image in
-            guard let self else { return }
-            let marker = self.terminalView.currentPromptText()?.contains("[Image #")
-                == true ? nil : "[Image #\(self.imageAttachments.nextMarkerNumber)]"
-            self.imageAttachments.add(image, marker: marker)
+            guard let self, let nsImage = NSImage(data: image.data) else { return }
+            // The CLI decides what it types for the image. Keep the data until that token appears in the prompt.
+            self.pendingClipboardImages.append(nsImage)
             if self.host != .thisMac { self.terminalView.imagePaste.copyImageToHostIfNeeded(image) }
+            self.synchronizeImageAttachments()
         }
         terminalView.imagePaste.copyToHost = nil
         terminalView.onReturnKeyPressed = { [weak self] in
             guard let self else { return }
-            if self.terminalView.currentPromptText()?.contains("[Image #") != true {
-                self.imageAttachments.clear()
-            }
-        }
-        imageAttachments.setRemoveHandler { [weak self] attachment in
-            guard let self else { return true }
-            return self.terminalView.deletePromptText(attachment.marker)
+            self.pendingClipboardImages.removeAll()
+            self.imageAttachments.clear()
         }
         terminalView.onImageMarkerClicked = { [weak self] marker in
             guard let self else { return }
-            if let attachment = self.imageAttachments.items.first(where: { $0.marker == marker }) {
+            if let attachment = self.imageAttachments.items.first(where: { $0.token == marker }) {
                 TerminalImagePreviewPanel.shared.show(attachment.image)
             } else {
                 self.terminalView.window?.makeFirstResponder(self.terminalView)
             }
         }
+        // Thumbnails follow the prompt no matter how its text changes: sent, edited, or deleted by hand.
+        imageAttachmentSyncTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled else { continue }
+                self.synchronizeImageAttachments()
+            }
+        }
         terminalView.connectProcessObserver(processObserver)
         processObserver.session = self
+    }
+
+    /// Keeps the thumbnails whose markers the prompt still shows. A prompt the screen can't place right now is left
+    /// alone rather than emptied: scrolling must not drop a pending image.
+    func synchronizeImageAttachments() {
+        let prompt = terminalView.currentPromptText() ?? terminalView.visiblePromptFallbackText()
+        guard let prompt else { return }
+        let tokens = TerminalPromptImageTokens.tokens(in: prompt)
+        imageAttachments.synchronize(with: tokens) { [weak self] token in
+            guard let self else { return nil }
+            switch token {
+            case .marker:
+                // A CLI that types a marker holds the image itself; the queued clipboard image is the only copy.
+                guard !self.pendingClipboardImages.isEmpty else { return nil }
+                return self.pendingClipboardImages.removeFirst()
+            case .path:
+                // Pi writes the pasted image to this file. Read that exact file: a queued clipboard image from an
+                // earlier paste can be a different picture and would show the wrong thumbnail.
+                guard let url = token.fileURL else { return nil }
+                return NSImage(contentsOf: url)
+            }
+        }
+        // A path token means the CLI took the image straight from the clipboard. Anything still queued was never
+        // given a marker, so keep it from being paired with a later paste.
+        if tokens.contains(where: \.isPath), !tokens.contains(where: \.isMarker) {
+            pendingClipboardImages.removeAll()
+        }
     }
 
     func startIfNeeded() {
@@ -212,6 +246,7 @@ final class TerminalSession: ObservableObject, Identifiable {
 
     func sendTextAndClearAttachments(_ text: String) {
         terminalView.sendText(text)
+        pendingClipboardImages.removeAll()
         imageAttachments.clear()
     }
 
@@ -258,7 +293,9 @@ final class TerminalSession: ObservableObject, Identifiable {
     func close() {
         guard !isClosed else { return }
         isClosed = true
+        imageAttachmentSyncTask?.cancel()
         sshFileDrop?.cancel()
+        pendingClipboardImages.removeAll()
         imageAttachments.clear()
         conversationOutline.release()
         bookmarkNotices.dismiss()

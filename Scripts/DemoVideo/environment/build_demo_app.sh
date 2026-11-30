@@ -9,7 +9,8 @@ $DEMO_VIDEO_TOOLS/environment/quit_demo_app.sh
 mkdir -p $DEMO_WORK $DEMO_TMUX_DIRECTORY
 rm -rf $DEMO_APP
 cp -R $DEMO_SOURCE_APP $DEMO_APP
-mv $DEMO_APP/Contents/MacOS/Liuguang $DEMO_APP_EXECUTABLE
+executable=$(plutil -extract CFBundleExecutable raw "$DEMO_SOURCE_APP/Contents/Info.plist")
+mv "$DEMO_APP/Contents/MacOS/$executable" $DEMO_APP_EXECUTABLE
 
 header=$DEMO_WORK/demo_launcher_environment.h
 {
@@ -18,7 +19,7 @@ header=$DEMO_WORK/demo_launcher_environment.h
   echo "  0,"
   echo "};"
 } > $header
-clang -O2 -I $DEMO_WORK -o $DEMO_APP/Contents/MacOS/Liuguang $DEMO_VIDEO_TOOLS/environment/demo_launcher.c
+clang -O2 -I $DEMO_WORK -o "$DEMO_APP/Contents/MacOS/$executable" $DEMO_VIDEO_TOOLS/environment/demo_launcher.c
 
 info=$DEMO_APP/Contents/Info.plist
 plutil -replace CFBundleIdentifier -string $DEMO_BUNDLE_IDENTIFIER $info

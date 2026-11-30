@@ -13,7 +13,9 @@ protocol TabTerminalView: NSView, TerminalTextFinding {
     var onReturnKeyPressed: (() -> Void)? { get set }
     var onImageMarkerClicked: ((String) -> Void)? { get set }
     func currentPromptText() -> String?
-    func deletePromptText(_ text: String) -> Bool
+    /// The rows at and below the caret when the CLI's prompt layout cannot be recognised. Pi's clipboard-image paste
+    /// puts a path here even when its prompt rules are off-screen.
+    func visiblePromptFallbackText() -> String?
     func imageMarker(under event: NSEvent) -> String?
     func link(under event: NSEvent) -> String?
     var selectionActive: Bool { get }
@@ -51,13 +53,13 @@ extension SelectableTerminalView: TabTerminalView {
         return promptSelection.layout?.prompt(on: screen)?.text
     }
 
-    func deletePromptText(_ text: String) -> Bool {
-        guard let screen = screenForPromptSelection(),
-              let prompt = promptSelection.layout?.prompt(on: screen),
-              prompt.text.contains(text)
-        else { return false }
-        typeForPromptSelection(CLIPromptEditingKeys.clearing(prompt))
-        return true
+    func visiblePromptFallbackText() -> String? {
+        guard let screen = screenForPromptSelection(), screen.rows.indices.contains(screen.cursor.row) else { return nil }
+        let text = (screen.cursor.row..<screen.rows.count)
+            .map { screen.rows[$0].text(fromColumn: 0).text.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
+        return text.isEmpty ? nil : text
     }
 
     func imageMarker(under event: NSEvent) -> String? {

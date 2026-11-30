@@ -21,6 +21,7 @@ final class LiuguangAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        GitHubReleaseUpdateChecker.shared.checkIfNeeded()
         LaunchCrashReportOffer.offerIfTheLastRunCrashed()
         ZoomInEqualsKey.startForwarding()
         SSHHostReachabilityResets.shared.start()

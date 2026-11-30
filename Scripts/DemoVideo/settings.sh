@@ -17,6 +17,8 @@ export DEMO_BUNDLE_IDENTIFIER=dev.zichaoyang.liuguang.demo
 export DEMO_APP=$DEMO_WORK/Liuguang.app
 export DEMO_APP_EXECUTABLE=$DEMO_APP/Contents/MacOS/LiuguangReal
 export DEMO_TMUX_DIRECTORY=$DEMO_WORK/tmux
+# The scripts drive CLIs inside tmux probe sessions, so the bundled tmux serves when brew's tmux isn't installed.
+path=($DEMO_APP/Contents/Resources/Tmux/bin $path)
 # The app's tmux socket is $DEMO_TMUX_DIRECTORY/tmux-<uid>/liuguang, and macOS caps a socket path at 103 bytes.
 if (( ${#DEMO_TMUX_DIRECTORY} + ${#UID} + 19 > 103 )); then
   echo "DEMO_WORK's path is too long for the app's tmux socket; set a shorter DEMO_WORK." >&2
@@ -52,5 +54,6 @@ demo_isolated_environment=(
   XDG_CACHE_HOME=$DEMO_HOME/.cache
   TMUX_TMPDIR=$DEMO_TMUX_DIRECTORY
   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
-  PATH=$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+  # The bundled tmux serves scripts that drive CLIs inside a probe session, since brew's tmux isn't assumed.
+  PATH=$HOME/.local/bin:$DEMO_APP/Contents/Resources/Tmux/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 )

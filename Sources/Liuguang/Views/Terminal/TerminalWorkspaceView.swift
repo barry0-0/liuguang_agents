@@ -50,6 +50,8 @@ struct TerminalWorkspaceView: View {
                             TerminalFindBar(findState: session.findState)
                                 .padding([.top, .horizontal], TerminalSSHFileDropNotice.marginFromTerminalEdges)
                         }
+                        TerminalQuestionCard(session: session)
+                        TerminalImageAttachmentStrip(attachments: session.imageAttachments)
                         TerminalBookmarkNoticeCard(state: session.bookmarkNotices)
                         if let sshFileDrop = session.sshFileDrop { TerminalSSHFileDropNotice(fileDrop: sshFileDrop) }
                     }

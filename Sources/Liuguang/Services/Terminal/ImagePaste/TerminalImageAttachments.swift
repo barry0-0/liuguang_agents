@@ -1,50 +1,38 @@
 import AppKit
 import SwiftUI
 
+/// The images the prompt line really refers to, either by a marker the CLI types or by a pasted image path. The
+/// token is taken from the prompt text, so the strip can only show what the input actually holds.
 @MainActor
 final class TerminalImageAttachments: ObservableObject {
     struct Attachment: Identifiable, Equatable {
         let id = UUID()
-        let index: Int
         let image: NSImage
-        let marker: String
+        /// The exact text in the prompt that refers to this image: `[Image #2]` or a file path.
+        let token: String
 
-        var label: String { marker }
+        var label: String { token }
     }
 
     @Published private(set) var items: [Attachment] = []
-    @Published var preview: Attachment?
-    private var nextIndex = 1
-    private var removeHandler: ((Attachment) -> Bool)?
 
-    var nextMarkerNumber: Int { nextIndex }
-
-    func setRemoveHandler(_ handler: @escaping (Attachment) -> Bool) {
-        removeHandler = handler
-    }
-
-    func add(_ image: TerminalClipboardImage, marker: String? = nil) {
-        guard let nsImage = NSImage(data: image.data) else { return }
-        let attachment = Attachment(index: nextIndex, image: nsImage, marker: marker ?? "Image #\(nextIndex)")
-        nextIndex += 1
-        items.append(attachment)
-    }
-
-    @discardableResult
-    func remove(_ attachment: Attachment) -> Bool {
-        var removed = true
-        if let removeHandler {
-            removed = removeHandler(attachment)
+    /// Rebuilds the strip from the prompt's current tokens. A token that survives keeps its attachment, including
+    /// its image and identity; only a new token asks for an image.
+    func synchronize(with tokens: [TerminalPromptImageToken], imageFor: (TerminalPromptImageToken) -> NSImage?) {
+        var surviving = items
+        var next: [Attachment] = []
+        for token in tokens {
+            if let index = surviving.firstIndex(where: { $0.token == token.text }) {
+                next.append(surviving.remove(at: index))
+            } else if let image = imageFor(token) {
+                next.append(Attachment(image: image, token: token.text))
+            }
         }
-        guard removed else { return false }
-        items.removeAll { $0.id == attachment.id }
-        if preview?.id == attachment.id { preview = nil }
-        return true
+        guard next != items else { return }
+        items = next
     }
 
     func clear() {
         items.removeAll()
-        preview = nil
-        nextIndex = 1
     }
 }

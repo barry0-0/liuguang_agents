@@ -1,5 +1,41 @@
 [
   {
+    "version": "1.2.0",
+    "publishedOn": "2026-11-29",
+    "title": {
+      "en": "Liuguang 1.2",
+      "zh-Hans": "流光 1.2"
+    },
+    "sections": [
+      {
+        "kind": "new",
+        "items": [
+          {
+            "en": "A waiting card shows what the CLI asks and answers with a click.",
+            "zh-Hans": "新增等待卡片：显示 CLI 的提问，点选项即可作答。"
+          }
+        ]
+      },
+      {
+        "kind": "improved",
+        "items": [
+          {
+            "en": "Pasted-image thumbnails stay in sync and preview with one click.",
+            "zh-Hans": "粘贴图片缩略图与输入框保持同步，点击即预览。"
+          },
+          {
+            "en": "Image previews zoom, move, and cover image file paths.",
+            "zh-Hans": "图片预览支持缩放拖动，并覆盖图片文件路径。"
+          },
+          {
+            "en": "The usage details chart the window's fill and mark compactions.",
+            "zh-Hans": "上下文明细新增用量走势并标记上次压缩。"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "1.1.0",
     "publishedOn": "2026-11-29",
     "title": {

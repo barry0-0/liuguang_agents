@@ -145,15 +145,30 @@ enum CLIControlCatalog {
 }
 
 enum PiSessionCurrentModel {
+    /// A model is usually chosen at the start of a session, which a long session's tail no longer contains. Read both
+    /// ends and take the newest dated change, so the context window is still found in a multi-megabyte file.
     static func latest(in file: URL) -> String? {
-        var result: String?
-        for line in JSONLinesReader.trailingLines(in: file, maximumByteCount: 1 << 20) {
+        let lines = JSONLinesReader.leadingLines(in: file, maximumByteCount: 256_000)
+            + JSONLinesReader.trailingLines(in: file, maximumByteCount: 1 << 20)
+        var newest: (id: String, date: Date?)?
+        for line in lines {
             guard let record = ConversationMetadata.object(from: line),
                   record["type"] as? String == "model_change",
                   let modelID = record["modelId"] as? String, !modelID.isEmpty
             else { continue }
-            result = modelID
+            let date = ConversationMetadata.date(record["timestamp"])
+            if let current = newest {
+                switch (current.date, date) {
+                case let (old?, new?):
+                    if new < old { continue }
+                case (nil, _):
+                    break
+                case (_, nil):
+                    continue
+                }
+            }
+            newest = (modelID, date)
         }
-        return result
+        return newest?.id
     }
 }
