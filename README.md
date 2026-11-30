@@ -53,26 +53,6 @@ For people who prefer the command line. Liuguang adds a native Mac workspace aro
 
 [Reading controls](docs/guides/session-management.md#preview-before-you-resume) cover text size, images, history paging, bookmarks with labels and tags (also from a tab, and searchable across sessions), the conversation map beside CLI tabs, and search limits.
 
-## Work on any host.
-
-- Local and SSH projects in one sidebar.
-- Browse history and resume remotely.
-- Your code and CLI stay on the remote machine.
-
-![Sanitized product illustration of Liuguang local and test-host sessions](docs/images/liuguang-remote-v2.jpg)
-
-Add a `~/.ssh/config` alias or `user@hostname` with `rsync` and the CLI installed. A host that asks for a password or a code logs in with **Connect…**. **Disconnect** in a host's **⋯** leaves it alone, sessions still listed, until you choose **Connect**. A host that needs you to sign in again every so often can run a **Sign-in command…** that asks for its PIN or code in a dialog. Session history is cached on your Mac. [SSH setup](docs/guides/session-management.md#ssh-hosts).
-
-## Close a tab. Keep the work.
-
-- Close the tab → choose [**Keep running**](docs/images/tmux-close-choice.jpg).
-- Quit the app. The CLI stays alive in tmux.
-- Click the session to reattach to the same process.
-
-![Liuguang tmux session kept running after closing its tab, with sanitized sample data](docs/images/liuguang-tmux-v2.jpg)
-
-The packaged app includes tmux for this Mac. Install tmux on each SSH host to survive disconnects there. Keep the machine awake. Plain shell tabs do not use tmux. [Terminal persistence](docs/guides/session-storage.md#terminal-persistence).
-
 ## Tabs like Chrome. Split view.
 
 - Create, switch, and group tabs by project.
@@ -92,7 +72,7 @@ Tab recovery is controlled in **Settings → General**; split layouts reopen as 
 - **No conversation uploads.** Liuguang reads existing CLI history; your CLIs still communicate with their providers.
 - **Free and open source.** MIT licensed; your CLI provider’s charges still apply.
 
-Choose system, English, or Chinese for the interface. Set app themes, the interface size, terminal fonts and colors, or import iTerm2 colors. Claude Code, Codex, Antigravity, Pi, OpenCode, and Kiro CLI sessions, on this Mac and on SSH hosts, notify when a turn finishes; all but Kiro CLI also notify when they need your input. [Settings and notifications](docs/guides/session-management.md).
+Choose system, English, or Chinese for the interface. Set app themes, the interface size, terminal fonts and colors, or import iTerm2 colors. Claude Code, Codex, Antigravity, Pi, OpenCode, and Kiro CLI sessions notify when a turn finishes; all but Kiro CLI also notify when they need your input. [Settings and notifications](docs/guides/session-management.md).
 
 ## Download
 
