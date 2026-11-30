@@ -35,7 +35,7 @@ For people who prefer the command line. Liuguang adds a native Mac workspace aro
 - Hide the sessions of a CLI you don't use by unticking it in Settings.
 - Start or resume a session in its original CLI and project folder.
 
-![Sanitized product illustration of the Liuguang workspace with sample projects and agent sessions](docs/images/liuguang-workspace-v2.jpg)
+![Liuguang workspace with sanitized sample projects and agent sessions](docs/images/liuguang-workspace-v2.jpg)
 
 ## See what your agents are doing.
 
@@ -49,7 +49,7 @@ For people who prefer the command line. Liuguang adds a native Mac workspace aro
 - Read a conversation, then resume in its original CLI.
 - Delete saved sessions from the app.
 
-![Sanitized product illustration of the Liuguang conversation reader with sample sessions](docs/images/liuguang-reader-v2.jpg)
+![Liuguang conversation reader with sanitized sample sessions](docs/images/liuguang-reader-v2.jpg)
 
 [Reading controls](docs/guides/session-management.md#preview-before-you-resume) cover text size, images, history paging, bookmarks with labels and tags (also from a tab, and searchable across sessions), the conversation map beside CLI tabs, and search limits.
 
