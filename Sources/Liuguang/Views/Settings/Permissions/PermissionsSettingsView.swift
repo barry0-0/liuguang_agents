@@ -18,6 +18,24 @@ struct PermissionsSettingsView: View {
                 .accessibilityIdentifier("settings.help.permissions")
             }
 
+            VStack(alignment: .leading, spacing: 4) {
+                Text("当前 App 身份")
+                    .font(ThemeFont.callout)
+                Text("\(Bundle.main.bundleIdentifier ?? "dev.barry.liuguang") · \(Bundle.main.bundlePath)")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(ThemePalette.secondaryText)
+                    .textSelection(.enabled)
+                Text("系统设置里若有多个同名“流光”，请删除旧条目，再添加当前 App。辅助功能与完全磁盘访问是给终端里的 CLI 用的。")
+                    .font(ThemeFont.caption)
+                    .foregroundStyle(ThemePalette.secondaryText)
+                Button("复制 App 路径") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(Bundle.main.bundlePath, forType: .string)
+                }
+                .buttonStyle(QuietBorderedButtonStyle())
+                .controlSize(.small)
+            }
+
             ForEach(AppPermission.onThisMac) { permission in
                 ThemeDivider()
                 PermissionRow(permission: permission, status: statuses[permission]) {
